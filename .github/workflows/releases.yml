@@ -1,10 +1,9 @@
 name: publish-apks
 
+# النشر بقى يدوي من job الـpublish في مستودع montage-studio.
+# الـtrigger التلقائي على push اتشال: كان بيعيد إنشاء إصدارات لملفات APK موجودة في main،
+# فرجّع إصدارات اتسمحت (ومنها نسخة موقّعة بمفتاح debug). مفيش أي إنشاء إصدار تلقائي تاني.
 on:
-  push:
-    branches: [ main ]
-    paths:
-      - '*.apk'
   workflow_dispatch:
 
 permissions:
