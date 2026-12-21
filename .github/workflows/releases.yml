@@ -1,0 +1,32 @@
+name: publish-apks
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - '*.apk'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create one release per APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          shopt -s nullglob
+          for f in *.apk; do
+            tag="${f%.apk}"
+            echo "::group::$tag"
+            gh release view "$tag" >/dev/null 2>&1 || \
+              gh release create "$tag" --title "$tag" --notes "ملف التركيب: $f" --latest=false
+            gh release upload "$tag" "$f" --clobber
+            echo "::endgroup::"
+          done
+          gh release list
